@@ -1,3 +1,4 @@
+
 """
 Supervised Action Protocol (SAP) Open Reference Verifier
 ======================================================
@@ -10,6 +11,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import re
 from dataclasses import dataclass, field
 from typing import Any, Callable, Dict, List, Optional
 
@@ -77,8 +79,16 @@ class SAPVerifier:
         requires_escalation = False
 
         target_entity = str(payload.get("target_entity_id", ""))
-        if not target_entity or target_entity not in source_telemetry:
-            violations.append(f"GROUNDING_FAILURE: '{target_entity}' not found in source_telemetry")
+
+        # Require a complete identifier match rather than a partial substring match.
+        entity_pattern = (
+            rf"(?<![A-Za-z0-9_.:/-]){re.escape(target_entity)}(?![A-Za-z0-9_.:/-])"
+        )
+
+        if not target_entity or not re.search(entity_pattern, source_telemetry):
+            violations.append(
+                f"GROUNDING_FAILURE: '{target_entity}' not found in source_telemetry"
+            )
 
         confidence = float(payload.get("confidence_score", 0.0))
         if confidence < self.MIN_CONFIDENCE:
@@ -172,4 +182,3 @@ if __name__ == "__main__":
     assert not unsafe_report.sat_verified
     assert unsafe_report.state == "SUPERVISED_APPROVAL_MANDATED"
     print(f"SAP Verifier OK | valid_sha={report.proof_sha256[:16]}... | unsafe_violations={unsafe_report.violations}")
-
