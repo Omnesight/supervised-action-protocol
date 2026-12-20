@@ -93,6 +93,16 @@ print(report.state, report.sat_verified, report.proof_sha256)
 
 ---
 
+## AI Coding Agent Skill (`SKILL.md`)
+
+Validating SAP payloads or writing custom axioms with Claude Code, Codex, Cursor, or Antigravity? Load [`SKILL.md`](SKILL.md) or install via:
+
+```bash
+npx skills add Omnesight/supervised-action-protocol
+```
+
+---
+
 ## License
 
 Apache License 2.0. Copyright 2026 Omnesight.
